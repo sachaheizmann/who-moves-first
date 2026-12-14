@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who moves first: the crowd or the market?</title>
+<meta name="description" content="Five years of Wikipedia readers, US stock prices and official company reports, set side by side to see who reacts first when something happens to a company. A data story for CS-401 Applied Data Analysis, EPFL.">
+<meta property="og:title" content="Who moves first: the crowd or the market?">
+<meta property="og:description" content="Wikipedia attention and US stocks, 2015 to 2020. A data story.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700&amp;family=Open+Sans:wght@300;400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="assets/css/story.css">
+<script defer src="https://cdn.plot.ly/plotly-3.1.1.min.js" charset="utf-8"></script>
+<script defer src="assets/vendor/world_110m.js"></script>
+<script defer src="assets/fig/story_data.js"></script>
+<script defer src="assets/js/story.js"></script>
+</head>
+<body>
+<!--
+  Every number on this page comes from results.ipynb or from the tables in assets/data/.
+  datastory/README.md lists each number with the notebook section it comes from: check it there
+  before changing one. The charts drawn by Plotly are built by src/scripts/build_datastory_figures.py.
+-->
+<a class="skip" href="#question">Skip to the story</a>
+
+<nav class="navbar" aria-label="Sections">
+  <div class="navbar-inner">
+    <a class="navbar-brand" href="#top"><i class="brand-mark" aria-hidden="true"><i></i><i></i></i>Who moves first?</a>
+    <button class="navbar-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <ul class="navbar-links" id="menu">
+      <li><a href="#question">The question</a></li>
+      <li><a href="#round-1">Round 1</a></li>
+      <li><a href="#round-2">Round 2</a></li>
+      <li><a href="#round-3">Round 3</a></li>
+      <li><a href="#round-4">Round 4</a></li>
+      <li><a href="#replays">Replays</a></li>
+      <li><a href="#verdict">Verdict</a></li>
+      <li><a href="#limits">Limits</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1>Who moves first?</h1>
+  <hr>
+  <p class="sub">The crowd or the market: Wikipedia readers and US stocks, 2015 to 2020</p>
+</header>
+
+<main class="container">
+
+<!-- ============================================================ THE QUESTION -->
+<section id="question">
+  <h2 class="hook">It is Saturday. The stock market is closed. Wikipedia is not.</h2>
+
+  <div class="media">
+    <figure class="media-img">
+      <svg class="sketch" viewBox="0 0 440 290" role="img" aria-label="A sketch of five days, Thursday to Monday. Readers are few on Thursday and Friday, jump on Saturday and stay raised on Sunday and Monday. There is trading on Thursday and Friday, none on Saturday and Sunday because the market is closed, and Monday's trading is a question mark.">
+        <rect x="182" y="14" width="76" height="222" rx="6" fill="#f1f1f1"/>
+        <rect x="266" y="14" width="76" height="222" rx="6" fill="#f1f1f1"/>
+        <g fill="#257de0">
+          <rect x="28" y="202" width="22" height="34" rx="3"/>
+          <rect x="112" y="206" width="22" height="30" rx="3"/>
+          <rect x="196" y="66" width="22" height="170" rx="3"/>
+          <rect x="280" y="140" width="22" height="96" rx="3"/>
+          <rect x="364" y="176" width="22" height="60" rx="3"/>
+        </g>
+        <g fill="#f47230">
+          <rect x="54" y="184" width="22" height="52" rx="3"/>
+          <rect x="138" y="190" width="22" height="46" rx="3"/>
+        </g>
+        <rect x="390" y="124" width="22" height="112" rx="3" fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="401" y="190" text-anchor="middle" font-size="24" font-weight="800" fill="#c8400b">?</text>
+        <line x1="14" y1="236.5" x2="426" y2="236.5" stroke="#c2c2c2"/>
+        <g font-size="16" font-weight="700" fill="#404040">
+          <text x="207" y="52" text-anchor="middle">readers arrive</text>
+          <text x="426" y="110" text-anchor="end">first chance to trade</text>
+        </g>
+        <g font-size="17" font-weight="700" fill="#404040" text-anchor="middle">
+          <text x="52" y="260">Thu</text><text x="136" y="260">Fri</text><text x="220" y="260">Sat</text><text x="304" y="260">Sun</text><text x="388" y="260">Mon</text>
+        </g>
+        <g font-size="14" fill="#6b6b6b" text-anchor="middle">
+          <text x="52" y="280">open</text><text x="136" y="280">open</text><text x="220" y="280">closed</text><text x="304" y="280">closed</text><text x="388" y="280">open</text>
+        </g>
+      </svg>
+      <figcaption><span class="key"><i class="k-crowd"></i>readers</span> &nbsp; <span class="key"><i class="k-market"></i>trading</span> &nbsp; A sketch of the idea, not data.</figcaption>
+    </figure>
+    <div class="media-body">
+      <p>Nobody can buy or sell a share on the New York Stock Exchange until Monday morning. But this Saturday, the article about one listed company is read far more than usual on Wikipedia. The company has announced nothing official. People are curious, and that is all we know.</p>
+      <p>On Monday the market opens. <strong>Do its shares trade differently?</strong></p>
+    </div>
+  </div>
+
+  <p>Behind this small scene sits an old question about markets: when the public starts paying attention to a company, does trading follow? Or is it the other way round, and people only look a company up after its stock has already jumped? On most days nobody can tell. Readers and traders react to the same news within the same hours, and daily data show a photo finish.</p>
+  <p>So we went looking for the days on which one of the two runners has to wait at the start. For that, we set three things side by side.</p>
+
+  <div class="trio">
+    <div>
+      <div class="icon crowd" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="21" r="7"/><path d="M18 48c0-9 6-14 14-14s14 5 14 14"/><circle cx="13" cy="27" r="5"/><path d="M4 46c0-6 3-10 9-10"/><circle cx="51" cy="27" r="5"/><path d="M60 46c0-6-3-10-9-10"/></svg></div>
+      <h4>The crowd</h4>
+      <p>How many people read each company's article on Wikipedia, every day. Free, public, and not written for investors.</p>
+    </div>
+    <div>
+      <div class="icon market" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 12v40h40"/><path d="M19 42l9-10 8 6 13-17"/><path d="M41 21h8v8"/></svg></div>
+      <h4>The market</h4>
+      <p>Daily prices and trading volume of companies listed in the United States, from July 2015 to March 2020.</p>
+    </div>
+    <div>
+      <div class="icon referee" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M20 10h17l11 11v33H20z"/><path d="M37 10v11h11"/><path d="M26 32h16M26 40h16M26 48h9"/></svg></div>
+      <h4>The referee</h4>
+      <p>The official reports a listed company must send to the US market regulator. They tell us when news became official.</p>
+    </div>
+  </div>
+
+  <div class="trio">
+    <div><span class="big">3,742</span><p>US-listed companies with a full price history</p></div>
+    <div><span class="big">2,188</span><p>of them have an article on English Wikipedia</p></div>
+    <div><span class="big">12,649</span><p>sudden bursts of readers studied</p></div>
+    <div><span class="big">58,098</span><p>big days on the stock market</p></div>
+  </div>
+
+  <h3>Three words we use throughout</h3>
+  <table>
+    <thead><tr><th scope="col">Word</th><th scope="col">What we mean</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Attention spike</th><td class="left">A day on which a company's Wikipedia article gets far more readers than is usual for that company. We also call it a burst of readers.</td></tr>
+      <tr><th scope="row">Filing</th><td class="left">An official report a listed company must send to the SEC, the US market regulator: quarterly results, a merger agreement, a new chief executive.</td></tr>
+      <tr><th scope="row">Big market day</th><td class="left">A day on which a stock moves far beyond its own usual range, after removing what the whole market and its industry did that day.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rq">
+    <h2>Four questions, four rounds</h2>
+    <ol>
+      <li><a href="#round-1">When the crowd moves first, does the market follow?</a></li>
+      <li><a href="#round-2">When the market has a big day, does the crowd notice?</a></li>
+      <li><a href="#round-3">What kind of news makes the crowd look?</a></li>
+      <li><a href="#round-4">Are the readers investors?</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ ROUND 1 -->
+<section id="round-1">
+  <p class="kicker">Round 1 · The crowd starts first</p>
+  <h2>When people suddenly read about a company, do its shares trade more?</h2>
+
+  <div class="media with-icon">
+    <div class="icon crowd" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="12" y="16" width="40" height="36" rx="4"/><path d="M12 27h40M22 11v9M42 11v9"/><path d="M21 36h4M30 36h4M21 44h4M30 44h4"/><circle class="solid" cx="41" cy="40" r="4.5"/></svg></div>
+    <div class="media-body answer"><span class="label">The short answer</span>Yes, a little. On the next trading day, volume is <strong>5.1% higher</strong> than on comparable days. But that average is a slight tilt of a wide pile of events: the typical one moves half as much, and almost half of them trade less than on comparable days.</div>
+  </div>
+
+  <p>On a weekday we cannot tell who came first. <strong>Weekends</strong> are the best chance to see the order, as in the opening scene. If readers arrive on a Saturday and the company has filed nothing, any reaction in its shares can only come afterwards.</p>
+  <p>We found <strong>2,451</strong> such weekend spikes with no filing nearby; 95 of them start on a market holiday, which we count as a weekend. For each one we took the next trading day and compared it with up to 20 other days of the same company in the same year that looked alike beforehand: also the first session after a break, with similar readers and similar trading in the weeks before.</p>
+
+  <figure class="fig">
+    <h4 class="fig-title live-only">A wide pile of weekend events, centred just above zero</h4>
+    <p class="fig-sub live-only">Trading volume on the next session, compared with the event's own comparable sessions</p>
+    <div class="plot" data-fig="t1_distribution"></div>
+    <img class="fallback" src="assets/img/t1_distribution.png" width="923" height="404" loading="lazy"
+         alt="Histogram of 2,451 weekend events by how much more or less their shares traded on the next session than on comparable sessions, on a scale where half the volume is as far from zero as twice the volume. The pile is centred just above zero and about as wide on both sides. Most events lie between minus 50 and plus 100 percent; thin tails run to minus 99 percent on the left and beyond plus 1,000 percent on the right. The mean is plus 5.1 percent, the median plus 2.7 percent.">
+    <figcaption><b>How to read it.</b> Each bar counts events. Left of zero, the shares traded less than on comparable days; right of zero, more. The scale counts in doublings: +100%, twice the volume, is as far from zero as −50%, half of it. That way no event is cut off: the pile runs from a hundredth of the comparison volume to 26 times it.</figcaption>
+  </figure>
+
+  <p><strong>On average, trading volume on the next session is 5.1% higher</strong> than on comparable sessions (95% interval: +1.9% to +8.3%). In the two weeks before the weekend there is nothing unusual (−0.7%, interval −3.2% to +1.9%). And after a burst of readers, on any day of the week, prices do not drift over the following two weeks (−0.11%, interval −0.30% to +0.07%, 9,892 events).</p>
+  <p>Now look at the shape. The pile is wide and almost centred on zero, with a few events far out on both sides. The <strong>typical</strong> weekend spike, the one in the middle of the pile, comes with only +2.7% more trading, and barely more than half of the events (52%) trade more than their comparison at all.</p>
+
+  <div class="trio">
+    <div><span class="big">+5.1%</span><p>the average event</p></div>
+    <div><span class="big">+2.7%</span><p>the typical event (the median)</p></div>
+    <div><span class="big">52%</span><p>of events trade more than their comparable days</p></div>
+  </div>
+
+  <p>The crowd is followed by the market, but only by a little: <strong>the average is a slight tilt of a wide pile</strong>, not the work of a few big events. Extreme events count, but on both sides, and they roughly cancel: without the top and the bottom 1% of events the average is still +5.0%, and without 5% on each side it is +3.9%. Keep this shape in mind: <a class="jump" href="#round-4">Round 4</a> shows a different one.</p>
+  <p class="warn"><strong>Followed by, not caused by.</strong> News that is never filed, such as a plane crash or a press story, can bring readers on Saturday and traders on Monday. Our data show the order of the two, never the reason.</p>
+
+  <figure class="fig causal">
+    <svg class="sketch" viewBox="0 0 520 200" role="img" aria-label="A sketch of three boxes. News that is never filed points to readers on Saturday and to trading on Monday. A dashed arrow with a question mark runs from readers to trading: the link we would like to measure, which the two other arrows can imitate.">
+      <defs>
+        <marker id="arrow-known" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#404040"/></marker>
+        <marker id="arrow-asked" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8400b"/></marker>
+      </defs>
+      <rect x="140" y="10" width="240" height="56" rx="8" fill="#f1f1f1" stroke="#9c9c9c" stroke-width="1.5"/>
+      <text x="260" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#404040">News that is never filed</text>
+      <text x="260" y="54" text-anchor="middle" font-size="13" fill="#6b6b6b">a crash, a lawsuit, a press story</text>
+      <rect x="14" y="134" width="196" height="52" rx="8" fill="#e8f1fd" stroke="#257de0" stroke-width="2"/>
+      <text x="112" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#404040">Readers on Saturday</text>
+      <rect x="310" y="134" width="196" height="52" rx="8" fill="#fdeee6" stroke="#f47230" stroke-width="2"/>
+      <text x="408" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#404040">Trading on Monday</text>
+      <line x1="205" y1="66" x2="128" y2="130" stroke="#404040" stroke-width="2" marker-end="url(#arrow-known)"/>
+      <line x1="315" y1="66" x2="392" y2="130" stroke="#404040" stroke-width="2" marker-end="url(#arrow-known)"/>
+      <line x1="210" y1="160" x2="304" y2="160" stroke="#c8400b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-asked)"/>
+      <text x="258" y="150" text-anchor="middle" font-size="22" font-weight="800" fill="#c8400b">?</text>
+    </svg>
+    <figcaption><b>Why order is not cause.</b> The dashed arrow is the link we would like to measure. The two solid ones can produce the same pattern without it: one piece of news, read about on Saturday and traded on Monday. A sketch of the reasoning, not data.</figcaption>
+  </figure>
+
+  <div class="method">
+    <p class="lead"><strong>How sure are we?</strong> The tests on this page were written down, with their decision rules, before they were computed, with one exception: the comparison days of this very result were corrected after we had seen a first answer. Then we tried to break the result in several ways.</p>
+    <details>
+      <summary>The checks, for readers who want them</summary>
+      <p>One thing first: the first version of this comparison was unfair. It compared each event with any other day of the company, although the first session after a weekend is usually a quiet one and days near a filing are busy ones. It gave −2.2%. A code review caught the problem after results were known; we corrected the comparison days, and the earlier designs stay in the chart below, in grey.</p>
+      <!-- Balance table: Philipp's run on this branch (comment of 8 December on pull request 50). For each of the 2,451 tested events of T1: es.window_means of panel.log_attention and panel.log_volume over es.MATCH_WINDOW and over days -10 to -1, at day 0 of the event, minus the mean of the same at day 0 of its own comparison days; then the mean over events, out of logs. Last column: that mean divided by the standard deviation of the gaps across events. "+5.1% (+2.3% to +8.1%) for an event with no gap at all" is from the same run, clustered by company and date like T1; without the gaps the same code gives T1 itself, +5.06% (+1.94% to +8.27%). TODO (team): show both in results.ipynb section 7. -->
+      <p><strong>Do events and their comparison days look alike beforehand?</strong> Closely, not exactly. A comparison day is another day of the same company and year and of the same kind (a first session after a weekend, no filing nearby), chosen to be nearest to the event on readers and on trading volume 60 to 11 trading days earlier. The table adds what played no part in that choice: both measures in the last ten trading days.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col" class="left">Before the event</th><th scope="col">Event against its own comparison days</th><th scope="col">Gap, in standard deviations</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="left">Readers, 60 to 11 trading days before (used for the choice)</th><td>−2.4%</td><td>−0.11</td></tr>
+            <tr><th scope="row" class="left">Trading volume, 60 to 11 trading days before (used for the choice)</th><td>−1.0%</td><td>−0.04</td></tr>
+            <tr><th scope="row" class="left">Readers, last 10 trading days</th><td>+3.4%</td><td>+0.15</td></tr>
+            <tr><th scope="row" class="left">Trading volume, last 10 trading days</th><td>−0.2%</td><td>−0.01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Each of the 2,451 events is set against the average of its own comparison days (38,923 in all); the table gives the average gap. The last column divides it by the standard deviation of the gaps across events.</p>
+      <p>No gap exceeds 0.15 standard deviations. In the weeks used for the choice, events had about the same trading as their comparison days (−1.0%) and slightly fewer readers (−2.4%). In the last ten days trading is unchanged (−0.2%) and readers are up 3.4%, which fits the quarter of events whose readers were already above usual on the day before; a check below sets them aside. And the gaps do not drive the result: estimated for an event with no gap at all, the effect is still +5.1% (interval +2.3% to +8.1%).</p>
+      <p>We then changed one choice at a time: which days count as comparable, how a spike is defined, how extreme values are treated. Every version that keeps the two conditions of a fair comparison gives a positive effect, between <strong>+3.3% and +6.8%</strong>.</p>
+      <figure class="fig mid">
+        <img src="assets/img/t1_variants.png" width="925" height="825" loading="lazy" alt="The effect on volume with its 95% interval in 23 variants of the analysis. All variants that keep both conditions of a fair comparison lie between plus 3.3 and plus 6.8 percent with intervals above zero. Four earlier comparison designs, in grey, lie lower.">
+        <figcaption>One row per variant, with its 95% interval. The diamond is the result quoted above.</figcaption>
+      </figure>
+      <p>A different method gives the same answer. One regression over two million company-days, with no hand-picked comparison days, finds <strong>+4.2%</strong> on the first session after the weekend (interval +2.1% to +6.3%) and nothing in the days before.</p>
+      <figure class="fig">
+        <img src="assets/img/t1_event_days.png" width="978" height="404" loading="lazy" alt="Volume from ten sessions before to ten sessions after a weekend spike without a filing, estimated by a regression on all company-days in three specifications. Estimates are close to zero before day 0 and jump to about plus 4 percent on day 0.">
+        <figcaption>Day 0 is the first session after the weekend. Three versions of the regression, each with 95% intervals.</figcaption>
+      </figure>
+      <p>Two objections we could test:</p>
+      <ul>
+        <li><strong>Was the news simply filed late?</strong> A late official report follows 15.5% of the events and 15.1% of their comparison days, so no. Without those events the effect is still +4.0% (interval +0.6% to +7.4%).</li>
+        <li><strong>Had the price already jumped when the market opened?</strong> The extra volume is also there when the share opens almost flat: +4.0% in the third of events with the smallest opening move.</li>
+      </ul>
+      <!-- The figures of this paragraph are those of primary.g1_splits (data/interim/primary_splits.csv), current run: 1,240 + 1,116 + 95 = 1,801 + 650 = 2,451 events. TODO (team): show g1_splits(result) in results.ipynb section 7.1, so that the notebook has them. -->
+      <p><strong>Is it still there where the timing is cleanest?</strong> Partly. Wikipedia counts its days in universal time, so its Saturday begins on Friday evening in New York, and part of the Saturday result may belong to news from late Friday. For the 1,240 bursts that start on a Saturday the effect is +7.0% (interval +2.9% to +11.3%). For the 1,116 that start on a Sunday it is +3.5% (interval −0.4% to +7.6%): half as much, and we cannot tell it from zero. On 2021 to 2025 we can: the 1,195 Sunday starts give +4.9% (interval +1.3% to +8.6%), a check we did not fix in advance. The 95 bursts that start on a market holiday show nothing either way (−1.7%, interval −18.5% to +18.6%). For about a quarter of the events (650), readers were already more numerous than usual on the day before the burst. Without those events the effect is +4.5% (interval +1.3% to +7.9%, 1,801 events); among them it is +6.6% (interval +1.6% to +11.9%). The effect does not vanish where the order is surest, but it is smaller there.</p>
+      <!-- 49.3%: ho.null_summary(result, "AV[0]", tested(result, g1_index(ev)))["share_positive"], 2,387 events, current run. TODO (team): show it in results.ipynb section 7, next to T1. -->
+      <p><strong>Is 52% more than a coin toss?</strong> The fair yardstick is not exactly 50%. Trading volume is skewed: a few very busy days pull the average up, so a day can lie below the average of its comparison days more than half of the time even when nothing happened. On comparison days alone, with no event among them, 49.3% beat their peers; our events do 52%. That is an edge of two to three points: small, and a description of the typical event, not a test of its own.</p>
+    </details>
+  </div>
+
+  <!-- Out-of-sample run of 11 December 2026 (ADA_PERIOD=oos, data/interim/oos/primary_tests.csv and primary_splits.csv), rule of docs/primary_tests.md "Out-of-sample test": T1 0.0547 log points (0.0257 to 0.0837), 2,534 events, p 0.0001 two-way and 0.0018 by firm and month; median 0.0113, share above 0.511; T2 -0.0058 (-0.0273 to 0.0156), p 0.59. Placebo days as first registered: 0.0083 (-0.0213 to 0.0378). +4.7%: mean of the differences without the top and bottom 1% (data/processed/oos/t1_differences.csv). Yahoo for the course dataset: its Kaggle description, "retrieved from Yahoo finance via yfinance". Shown in results.ipynb section 7.2. -->
+  <div class="pending done">
+    <p><span class="tag">Checked on new data</span><strong>Does it hold on new data? Yes.</strong></p>
+    <p>Everything above was found on 2015 to 2020, and part of the design was corrected after we had seen results. So we ran the same frozen design, once, on 2021 to 2025, years that played no part in choosing it. The rule was fixed in advance: one test decides. On 2,534 new weekend events, trading on the first session was 5.6% above the comparison days (interval +2.6% to +8.7%), against 5.1% before. As before, the average is a tilt and not the work of a few big events (+4.7% without the top and the bottom 1% of events), the typical event moves little (median +1.1%, 51% of events above), and nothing shows up in the days before.</p>
+    <p><strong>The caveat stays.</strong> With comparison days chosen as first planned, ignoring the kind of session and nearby filings, the difference is +0.8% (interval −2.1% to +3.9%), as it was −2.2% on 2015 to 2020. The result needs comparison days of the same kind, in both periods. And the prices of 2021 to 2025 come from Yahoo Finance, like those of the Kaggle Stock Market Dataset used for 2015 to 2020: the check brings new years, not a second source.</p>
+  </div>
+</section>
+
+<!-- ============================================================ ROUND 2 -->
+<section id="round-2">
+  <p class="kicker">Round 2 · Starting from the market</p>
+  <h2>When a stock has a big day, do people come and read?</h2>
+
+  <div class="media with-icon">
+    <div class="icon market" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 52h48"/><path d="M17 52v-9M26 52v-13M35 52V14M44 52v-15M53 52v-8" stroke-width="5"/></svg></div>
+    <div class="media-body answer"><span class="label">The short answer</span>Rarely. Readers show up for about <strong>7 big market days in 100</strong>, and then most often on the very day of the move, so daily data cannot say who was first. How big the move is matters a lot; whether the stock went up or down matters far less.</div>
+  </div>
+
+  <p>Now we start from the other side, the market. First we need to say what a big day is. A stock that falls 12% on a day when everything falls 12% has no news of its own. So we split each daily return in three: what the whole market did, what the company's industry did, and what is left, <strong>the company's own part</strong>.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col" class="left">Two examples</th><th scope="col">The share</th><th scope="col">= the market</th><th scope="col">+ its industry</th><th scope="col">+ the company itself</th><th scope="col">A big day?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="left">Exxon, 9 March 2020</th><td>−12.2%</td><td>−7.5%</td><td>−4.1%</td><td class="own">−0.6%</td><td>No</td></tr>
+        <tr><th scope="row" class="left">Boeing, 11 March 2019</th><td>−5.3%</td><td>+2.0%</td><td>−0.1%</td><td class="own">−7.2%</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">9 March 2020: oil is collapsing and so is everything else. 11 March 2019: the first session after the second 737 MAX crash; the market rises that day.</p>
+
+  <p>With the same detector we use for readers, a day far outside the stock's own recent range, we found <strong>58,098 big market days</strong> across 3,690 companies. Then we asked: did readers show up, in the two trading days before or after?</p>
+
+  <figure class="fig">
+    <h4 class="fig-title">Of 100 big market days, readers show up for 7</h4>
+    <p class="fig-sub">What we find within two trading days before or after a big market day</p>
+    <div class="split">
+      <div class="squares">
+        <div class="hundred" data-counts="6,1,63,30" role="img" aria-label="One hundred squares: 6 big days with a burst of readers and a filing, 1 with a burst of readers only, 63 with a filing only, 30 with neither."></div>
+        <ul class="legend">
+          <li class="key"><i class="k-crowd"></i><span><b>6</b> readers and a filing</span></li>
+          <li class="key"><i class="k-crowd-soft"></i><span><b>1</b> readers, no filing</span></li>
+          <li class="key"><i class="k-grey"></i><span><b>63</b> a filing, no readers</span></li>
+          <li class="key"><i class="k-hollow"></i><span><b>30</b> neither</span></li>
+        </ul>
+      </div>
+      <div class="side">
+        <p>A burst of readers starts near <strong>7.4%</strong> of big market days, against 2.2% of ordinary days of the same company.</p>
+        <p>That is more than three times as often, and still rare: most dramatic days for a stock pass unnoticed on Wikipedia.</p>
+      </div>
+    </div>
+    <figcaption>Rounded from 26,535 big market days of companies with a Wikipedia article: 5.9% both, 1.5% readers only, 63.1% a filing only, 29.5% neither.</figcaption>
+  </figure>
+
+  <h3>Before or after? Mostly the same day</h3>
+  <p>That window of two trading days looks both ways, so by itself it cannot say who was first. Split day by day, it shows where the readers are: on the day of the move.</p>
+  <!-- These shares are those of data/interim/key_date_attention_timing.csv, run of 18 November. TODO (team): bring the figure back into results.ipynb section 8.2 (viz.key_dates.plot_attention_timing), so that the notebook has them. -->
+  <div class="meters" style="--max:5" role="img" aria-label="Share of big market days on which a burst of readers starts: 0.36% two sessions before, 0.67% on the session before, 4.17% on the big day itself, 0.88% on the session after, 0.37% two sessions after, against 0.32% of ordinary days.">
+    <div class="meter base"><span>An ordinary day</span><span class="track"><i style="--v:0.32"></i></span><span class="num">0.32%</span></div>
+    <div class="meter"><span>Two sessions before</span><span class="track"><i style="--v:0.36"></i></span><span class="num">0.36%</span></div>
+    <div class="meter"><span>The session before</span><span class="track"><i style="--v:0.67"></i></span><span class="num">0.67%</span></div>
+    <div class="meter"><span>The big day itself</span><span class="track"><i style="--v:4.17"></i></span><span class="num">4.17%</span></div>
+    <div class="meter"><span>The session after</span><span class="track"><i style="--v:0.88"></i></span><span class="num">0.88%</span></div>
+    <div class="meter"><span>Two sessions after</span><span class="track"><i style="--v:0.37"></i></span><span class="num">0.37%</span></div>
+  </div>
+  <p class="caption">Share of big market days on which a burst of readers starts on that session, among the 27,154 for which readers can be measured. The hundred squares above count the 26,535 of them for which filings can be measured as well. Bursts that start on a weekend or holiday fall between two sessions and are not shown. A description, not a test.</p>
+  <p>Readers who come at all mostly come on the day itself. The session after is a little ahead of the session before, both are far below the day itself, and two sessions away on either side we are back at an ordinary day. Neither neighbour settles anything: news published after the close reaches readers that evening and the market only the next morning, so a burst on the eve of a big day does not show that readers led. And Wikipedia counts its days in universal time while the market counts New York sessions, so inside "the same day" we cannot see who was first. <strong>This round measures how often the two meet, not their order.</strong></p>
+
+  <h3>What brings readers: the size of the move</h3>
+  <p>We score each big day by its strength: how far it stands outside the stock's own recent range. The detector starts at 4.</p>
+  <div class="meters" role="img" aria-label="Share of big market days with a burst of readers starting within two trading days, before or after: 4.5% at strength 4 to 6, 6.9% at strength 6 to 8, 13.6% at strength 8 and more, against 2.2% of ordinary days.">
+    <div class="meter base"><span>An ordinary day</span><span class="track"><i style="--v:2.2"></i></span><span class="num">2.2%</span></div>
+    <div class="meter"><span>Big: strength 4 to 6</span><span class="track"><i style="--v:4.5"></i></span><span class="num">4.5%</span></div>
+    <div class="meter"><span>Bigger: 6 to 8</span><span class="track"><i style="--v:6.9"></i></span><span class="num">6.9%</span></div>
+    <div class="meter"><span>Huge: 8 and more</span><span class="track"><i style="--v:13.6"></i></span><span class="num">13.6%</span></div>
+  </div>
+  <p class="caption">Share of days with a burst of readers starting within two trading days, before or after. When price and trading volume jump on the same day, the share is 15%.</p>
+
+  <h3>What matters far less: the direction</h3>
+  <p>Bad news is said to travel faster. Not here. At equal size, a burst of readers starts around a fall 0.70 percentage points <em>less</em> often than around a rise (interval −1.37 to −0.03, over 22,812 big moves). So falls draw slightly fewer readers than rises of the same size, not more, and the gap is small next to the effect of size.</p>
+
+  <figure class="fig mid">
+    <img src="assets/img/signed_shock_incidence.png" width="1440" height="864" loading="lazy" alt="Share of big moves with a burst of readers within two trading days, before or after, for rises and falls, in four groups of size. The share climbs from about 4 percent for the smallest moves to about 20 percent for the largest. Rises and falls lie close together in every group, with overlapping intervals.">
+    <figcaption><b>How to read it.</b> From left to right the moves get larger. In each group, rises (blue) and falls (red) are side by side with their 95% intervals. The dots climb together: size matters, direction barely.</figcaption>
+  </figure>
+
+  <p>Look again at the hundred squares. On 30 of them there is neither a filing nor a crowd. That does not mean nothing happened. It means our two sources saw nothing. <a class="jump" href="#round-3">Round 3</a> goes and looks.</p>
+</section>
+
+<!-- ============================================================ ROUND 3 -->
+<section id="round-3">
+  <p class="kicker">Round 3 · The news</p>
+  <h2>What kind of news makes the public look?</h2>
+
+  <div class="media with-icon">
+    <div class="icon referee" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 14h36v38H14a4 4 0 0 1-4-4z"/><path d="M46 24h8v24a4 4 0 0 1-8 0"/><path d="M17 23h22M17 32h9M17 39h9M17 46h9"/><rect x="31" y="31" width="9" height="15"/></svg></div>
+    <div class="media-body answer"><span class="label">The short answer</span>Deals and agreements, far more than quarterly results. <strong>What moves the market most is not what people read about most.</strong></div>
+  </div>
+
+  <p>A filing carries a code that says what it announces: quarterly results, a signed agreement, a new chief executive. That lets us ask which kinds of news go with a crowd.</p>
+
+  <h3>Next to a big market day</h3>
+  <p>Take two big days of the same size. If one comes with a filing that announces a <strong>material agreement</strong> (a merger, a major contract, a large transaction), a burst of readers around it is <strong>15.7 percentage points</strong> more likely (interval 12.7 to 18.7), on a base of about 7%. If it comes with <strong>quarterly results</strong>, a burst is 4.2 points <em>less</em> likely. Results are scheduled. A big move on results day is news everybody was waiting for.</p>
+
+  <figure class="fig mid">
+    <img src="assets/img/filing_effects.png" width="869" height="514" loading="lazy" alt="Difference in the share of big market days with a burst of readers within two trading days, by type of filing, with 95% intervals. Material agreements: about plus 16 points. Price and volume moving together: about plus 6. Broad disclosures: about plus 4. Results filings: about minus 4. Leadership changes and foreign reports: close to zero.">
+    <figcaption><b>How to read it.</b> Right of the line, more readers than a big day of the same size without that filing; left, fewer. Blue compares across all companies, red compares each company with itself. "Price + volume" is not a filing: it marks days on which trading volume jumped along with the price.</figcaption>
+  </figure>
+
+  <h3>Across all filings</h3>
+  <p>Starting from every filing, not only from big days, the gap between the crowd and the market is plain. <strong>Quarterly results</strong> go with +124% trading volume, and with 1.4 points more reader bursts. Readers come for restructurings (+8.8 points), signed agreements (+5.3) and private share sales (+4.1).</p>
+
+  <figure class="fig breakout">
+    <div class="scroll"><a href="assets/img/filing_ranking.png"><img src="assets/img/filing_ranking.png" width="2086" height="1190" loading="lazy" alt="Twenty-one types of filing, ranked by the share of attention spikes that go with them, in four panels: attention spike nearby, page views, trading volume and size of the price move, each with 95% intervals. Restructuring, material agreements and unregistered share sales lead on attention; earnings releases stand far out on trading volume, at about plus 124 percent, and on the size of the price move."></a></div>
+    <figcaption><b>How to read it.</b> One row per type of filing, sorted by how often a burst of readers goes with it (first panel). Find "Earnings release": modest in the two panels about readers, far to the right in the two about the market. Filled dots are clear after correcting for the number of tests. Select the chart to open it at full size.</figcaption>
+  </figure>
+
+  <h3>And when nothing was filed? 128 cold cases</h3>
+  <p>For the big days without any filing, numbers cannot tell us what happened. So we drew 128 big market days by lot, balanced so that half have a filing nearby and half do not, half were followed by readers and half were not, half are falls and half are rises. Then we tried to find out by hand what had happened on each, with a source for every answer.</p>
+
+  <div class="widget" data-pilot>
+    <h4 class="widget-title">What we could reconstruct</h4>
+    <p class="widget-sub live-only">One square per big market day. Point at a square, or select it, to read what we found.</p>
+    <div class="pilot-grids">
+      <div class="pilot-group" data-group="filing"><h4>A filing nearby</h4><p class="count">54 of 64 explained</p><div class="cells"></div></div>
+      <div class="pilot-group" data-group="nofiling"><h4>No filing nearby</h4><p class="count">36 of 64 explained</p><div class="cells"></div></div>
+    </div>
+    <ul class="legend">
+      <li class="key"><i class="k-evidence"></i><span><b>75</b> explained, solid evidence</span></li>
+      <li class="key"><i class="k-evidence-soft"></i><span><b>15</b> probably explained</span></li>
+      <li class="key"><i class="k-grey"></i><span><b>18</b> competing explanations</span></li>
+      <li class="key"><i class="k-hollow"></i><span><b>20</b> nothing found</span></li>
+    </ul>
+    <div class="pilot-detail panel" aria-live="polite"></div>
+    <img class="fallback" src="assets/img/historical_source_recovery.png" width="1104" height="466" loading="lazy" alt="Share of sampled big market days for which an event could be documented: 54 of 64 with a filing nearby and 36 of 64 without; on solid evidence only, 50 of 64 and 25 of 64.">
+  </div>
+  <p class="caption">The same information as tables: <a href="assets/data/historical_cases.csv">all 128 cases with their sources</a> · <a href="assets/data/historical_coverage.csv">coverage by group</a>.</p>
+
+  <p>We could document an event for <strong>90 of the 128</strong>: 75 on solid evidence and 15 as probable. For 18 we found competing explanations, and for 20 we found nothing. A filing nearby made the search far easier: 54 of 64 explained, against 36 of 64 without one (50 against 25 on solid evidence only). Weighted back to all big market days, that is 69.7% explained, or 60.6% on solid evidence.</p>
+
+  <figure class="fig mid">
+    <h4 class="fig-title">Mostly results, then deals, then drug trials</h4>
+    <p class="fig-sub">The 90 big market days we could explain, by kind of event</p>
+    <div class="plot" data-fig="pilot_categories"></div>
+    <img class="fallback" src="assets/img/historical_category_counts.png" width="1176" height="785" loading="lazy" alt="The 90 explained big market days by kind of event: 35 earnings, 15 mergers and acquisitions, 10 clinical news, 5 regulatory or legal, 5 contracts, and smaller groups.">
+    <figcaption>Data: <a href="assets/data/historical_category_counts.csv">category counts</a>. Among the 75 cases on solid evidence, the first three are 34 results, 10 deals and 10 clinical news.</figcaption>
+  </figure>
+
+  <p class="warn"><strong>What this sample cannot say.</strong> These counts describe the days we managed to explain. A day with a filing is much easier to explain than a day without, so the chart does not tell which events are most common in the whole market, or which draw the most readers.</p>
+</section>
+
+<!-- ============================================================ ROUND 4 -->
+<section id="round-4">
+  <p class="kicker">Round 4 · The readers</p>
+  <h2>Are the readers investors?</h2>
+
+  <div class="media with-icon">
+    <div class="icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="8"/><path d="M8 52c0-10 7-16 16-16s16 6 16 16"/><path d="M44 17a6 6 0 1 1 8.5 5.5c-1.8.9-2.5 2-2.5 3.8"/><circle class="solid" cx="50" cy="33" r="2"/></svg></div>
+    <div class="media-body answer"><span class="label">The short answer</span>A few of them. After weekend attention, slightly more small investors hold the stock, but <strong>the typical event brings none</strong>, and most of the extra trading comes from somewhere else.</div>
+  </div>
+
+  <p>Volume says that more shares changed hands. It cannot say <em>who</em> traded. For almost two years, the trading application Robinhood, popular with small investors, published how many of its accounts held each stock. We took the weekend events of <a class="jump" href="#round-1">Round 1</a> and counted the holders.</p>
+
+  <div class="trio">
+    <div><span class="big">+0.22%</span><p>more accounts hold the stock on the next session, on average</p></div>
+    <div><span class="big quiet">−0.02%</span><p>the typical event: the same as on comparable days</p></div>
+    <div><span class="big quiet">49%</span><p>of events gain more holders than their comparable days</p></div>
+  </div>
+
+  <p>On average, <strong>0.22% more Robinhood accounts</strong> hold the stock on the first session after the weekend (interval +0.10% to +0.34%, 790 events). There is no sign of them arriving in the days before. But the shape is not that of Round 1. There the pile was symmetric; here it is skewed to the right. Without the top and the bottom 5% of events the average falls from +0.22% to +0.08%, and the typical event looks like a comparison day (−0.02%, against −0.03% for comparison days alone). Here a minority of events carries most of the average.</p>
+  <!-- Holder differences of R1, Philipp's run (comment of 8 December on pull request 50): skewness 1.86, against 0.75 for comparison days alone; mean +0.22%, +0.18% without the top and bottom 1% of events, +0.08% without 5% on each side; median −0.02%, against −0.03% for comparison days alone. TODO (team): print them in results.ipynb section 9.2. -->
+
+  <figure class="fig">
+    <img src="assets/img/holdings_overview.png" width="951" height="296" loading="lazy" alt="Left: the number of Robinhood holders summed over all shares rises from under 6 million in May 2018 to over 16 million in February 2020. Right: mean growth of holders per session by weekday, 0.33 percent on Mondays against about 0.2 percent on the other days.">
+    <figcaption><b>Why the comparison needs care.</b> The application almost tripled in under two years (left) and gains holders fastest on the first session of the week (right). So we measure each stock against the growth of the whole application, and compare the Monday after a weekend event with other first sessions of a week.</figcaption>
+  </figure>
+
+  <p>Do those new holders explain the extra trading? Only a small part of it. Across these events, 1% more holders goes with 7.3% more volume. But where no new holder arrives at all, volume is still 4.9% higher, out of 6.6% on average. Most of the extra trading after weekend attention comes from people who already held the stock, or from investors Robinhood does not see.</p>
+  <p class="warn"><strong>One application is not all small investors.</strong> The data count holders, not trades, and they cover May 2018 to February 2020 only.</p>
+</section>
+
+<!-- ============================================================ FIVE REPLAYS -->
+<section id="replays">
+  <p class="kicker">Slow motion · Five days, replayed</p>
+  <h2>Five big market days, replayed day by day</h2>
+
+  <div class="media with-icon">
+    <div class="icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M16 32a16 16 0 1 0 4.5-11.2"/><path d="M20 11.5v9.5h9.5"/><path class="solid" d="M28 25l12 7-12 7z"/></svg></div>
+    <div class="media-body">
+      <p>Averages over thousands of events hide what a single day looks like. Here are five. We chose them by hand, to show five different ways in which news reaches a stock; they illustrate the rounds above and prove nothing by themselves.</p>
+    </div>
+  </div>
+
+  <figure class="fig">
+    <p class="fig-title">The hardest hit share drew the smallest crowd</p>
+    <p class="fig-sub">The five events, measured three ways. Sort the rows to see the order change.</p>
+    <div class="views" role="group" aria-label="Sort the five events"></div>
+    <div class="scroll"><div class="plot" data-fig="event_comparison"></div></div>
+    <details class="table-view">
+      <summary>The same numbers as a table</summary>
+      <div class="table-scroll"><table>
+        <thead><tr><th class="left">Event</th><th class="num">Own return</th><th class="num">Volume</th><th class="num">Readers, first day</th><th class="num">Readers, normal day</th><th class="num">Against normal</th></tr></thead>
+        <tbody>
+          <tr><td class="left">Infosys</td><td class="num">−7.1%</td><td class="num">6.1×</td><td class="num">26,998</td><td class="num">2,396</td><td class="num">11×</td></tr>
+          <tr><td class="left">Apple</td><td class="num">+5.8%</td><td class="num">2.6×</td><td class="num">38,425</td><td class="num">10,370</td><td class="num">3.7×</td></tr>
+          <tr><td class="left">Penn National Gaming</td><td class="num">+9.9%</td><td class="num">10×</td><td class="num">13,361</td><td class="num">218</td><td class="num">61×</td></tr>
+          <tr><td class="left">United Natural Foods</td><td class="num">−10.3%</td><td class="num">17×</td><td class="num">488</td><td class="num">84</td><td class="num">5.8×</td></tr>
+          <tr><td class="left">Proteon Therapeutics</td><td class="num">−86.3%</td><td class="num">337×</td><td class="num">91</td><td class="num">11</td><td class="num">8.3×</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <figcaption><b>How to read it.</b> One row per event. Each column has its own scale, starting at zero, so compare bars inside a column and the order of the rows across columns. A normal day is the middle value of the 14 days before the burst of readers. Data: <a href="assets/data/editorial_summary.csv">summary table</a> · <a href="assets/data/editorial_daily.csv">daily data</a>.</figcaption>
+  </figure>
+
+  <p>Proteon lost 86% of its value in a day, and 91 people read its article. Apple moved by 6% and was read 38,425 times, which for Apple was 3.7 times a normal day. Penn National drew a third of Apple's readers, and that was 61 times its normal day. In these five events the size of the crowd follows how well known the company is, not how hard its share was hit. How unusual the day was for the company is a third thing again.</p>
+
+  <p>Each chart below has the same three layers on the same days: <span class="key"><i class="k-crowd"></i>readers</span>, <span class="key"><i class="k-market"></i>trading volume</span> and <span class="key"><i class="k-price"></i>the company's own return</span>. The shaded day is the market shock. Wikipedia counts days in universal time and the market counts New York sessions, so when two things share a date the daily data cannot say which came first. Where we found clock times in the sources, they decide.</p>
+
+  <div class="widget">
+    <h4 class="widget-title">Five market shocks and their timelines</h4>
+    <p class="widget-sub">Pick one to replay it. Point at a day in the chart to read all three layers.</p>
+
+    <div class="tabs" role="tablist" aria-label="Five market shocks">
+      <button role="tab" id="tab-INFY" aria-controls="replay-INFY" aria-selected="true">Infosys<small>a resignation</small></button>
+      <button role="tab" id="tab-AAPL" aria-controls="replay-AAPL" aria-selected="false" tabindex="-1">Apple<small>results and a trillion</small></button>
+      <button role="tab" id="tab-PENN" aria-controls="replay-PENN" aria-selected="false" tabindex="-1">Penn National<small>a stake in a media brand</small></button>
+      <button role="tab" id="tab-UNFI" aria-controls="replay-UNFI" aria-selected="false" tabindex="-1">United Natural Foods<small>someone else's deal</small></button>
+      <button role="tab" id="tab-PRTO" aria-controls="replay-PRTO" aria-selected="false" tabindex="-1">Proteon<small>a failed trial</small></button>
+    </div>
+
+    <article class="replay panel" role="tabpanel" id="replay-INFY" aria-labelledby="tab-INFY" data-story="INFY">
+      <h3>Infosys: a resignation crosses time zones</h3>
+      <p>On 18 August 2017, Infosys announced in India that its chief executive, Vishal Sikka, had resigned. Reports of the time put the notice to the stock exchange around 09:09 in India, hours before New York opened. The SEC accepted two filings that afternoon, at 12:55 and 13:00 New York time. The Infosys article was read 26,998 times that day.</p>
+      <ul class="chips">
+        <li><i class="k-price"></i>own return <b data-stat="return">−7.1%</b></li>
+        <li><i class="k-market"></i>volume <b data-stat="volume">6.1× normal</b></li>
+        <li><i class="k-crowd"></i>readers on the first day of the spike <b data-stat="readers">26,998</b></li>
+      </ul>
+      <p class="first">Who moved first? <span>The news, by hours. The market and the readers both reacted on the same day: a photo finish in daily data.</span></p>
+      <figure class="fig">
+        <div class="plot" data-fig="story_INFY"></div>
+        <img class="fallback" src="assets/img/editorial_INFY.png" width="1126" height="850" loading="lazy" alt="Infosys from 4 August to 1 September 2017: daily Wikipedia views, trading volume against normal and the company's own return. All three jump on 18 August.">
+        <figcaption>Sources: <a href="https://www.infosys.com/newsroom/press-releases/documents/2017/annexure-a-company-statement-18aug2017.pdf">company statement</a> · <a href="https://www.businesstoday.in/markets/company-stock/story/vishal-sikka-ceo-md-resignation-infosys-stock-falls-83890-2017-08-18">timing as reported by Business Today</a> · <a href="assets/data/editorial_daily.csv">daily data</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="replay panel" role="tabpanel" id="replay-AAPL" aria-labelledby="tab-AAPL" data-story="AAPL" hidden>
+      <h3>Apple: results, a rally and a trillion dollars</h3>
+      <p>Apple published its quarterly results after the market closed on 31 July 2018; the SEC accepted the filing at 16:30. The shares jumped the next day, 1 August. The spike in readers came one day later still, on 2 August, with 38,425 views: the day Apple's market value passed one trillion dollars.</p>
+      <ul class="chips">
+        <li><i class="k-price"></i>own return <b data-stat="return">+5.8%</b></li>
+        <li><i class="k-market"></i>volume <b data-stat="volume">2.6× normal</b></li>
+        <li><i class="k-crowd"></i>readers on the first day of the spike <b data-stat="readers">38,425</b></li>
+      </ul>
+      <p class="first">Who moved first? <span>The market, by a day. Readers arrived with the trillion-dollar headline; by then both pieces of news were public.</span></p>
+      <figure class="fig">
+        <div class="plot" data-fig="story_AAPL"></div>
+        <img class="fallback" src="assets/img/editorial_AAPL.png" width="1125" height="850" loading="lazy" alt="Apple from 18 July to 15 August 2018: daily Wikipedia views, trading volume against normal and the company's own return. The return jumps on 1 August; views jump on 2 August.">
+        <figcaption>Sources: <a href="https://www.apple.com/newsroom/2018/07/apple-reports-third-quarter-results/">Apple's results</a> · <a href="https://ca.investing.com/news/stock-market-news/global-marketstrade-fight-drags-but-apples-1trln-milestone-boosts-us-indexes-1228050">Reuters on the trillion-dollar mark</a> · <a href="assets/data/editorial_daily.csv">daily data</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="replay panel" role="tabpanel" id="replay-PENN" aria-labelledby="tab-PENN" data-story="PENN" hidden>
+      <h3>Penn National Gaming: a stake in Barstool Sports</h3>
+      <p>On 29 January 2020, the casino operator Penn National Gaming announced an agreement to buy 36% of the media company Barstool Sports for about 163 million dollars. Its filing reached the SEC by 08:02, before the market opened. The Penn article was read 13,361 times that day. This is Round 3 in one picture: an agreement, and a crowd.</p>
+      <ul class="chips">
+        <li><i class="k-price"></i>own return <b data-stat="return">+9.9%</b></li>
+        <li><i class="k-market"></i>volume <b data-stat="volume">10.1× normal</b></li>
+        <li><i class="k-crowd"></i>readers on the first day of the spike <b data-stat="readers">13,361</b></li>
+      </ul>
+      <p class="first">Who moved first? <span>The news, before the opening bell. Market and readers followed on the same day.</span></p>
+      <figure class="fig">
+        <div class="plot" data-fig="story_PENN"></div>
+        <img class="fallback" src="assets/img/editorial_PENN.png" width="1156" height="850" loading="lazy" alt="Penn National Gaming from 14 January to 12 February 2020: daily Wikipedia views, trading volume against normal and the company's own return. All three jump on 29 January.">
+        <figcaption>Sources: <a href="https://www.sec.gov/Archives/edgar/data/921738/000110465920007843/tm205508d2_8k.htm">SEC filing and joint announcement</a> · <a href="assets/data/editorial_daily.csv">daily data</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="replay panel" role="tabpanel" id="replay-UNFI" aria-labelledby="tab-UNFI" data-story="UNFI" hidden>
+      <h3>United Natural Foods: hit by someone else's deal</h3>
+      <p>Before the market opened on 16 June 2017, Amazon and Whole Foods announced their merger. United Natural Foods, a wholesaler, filed nothing around that day: the news was not its own. But Whole Foods had accounted for about 35% of its sales in its 2016 financial year. Its article went from 84 readers the day before to 488. This is one of the days of Round 2 with no filing: far from a day without news.</p>
+      <ul class="chips">
+        <li><i class="k-price"></i>own return <b data-stat="return">−10.3%</b></li>
+        <li><i class="k-market"></i>volume <b data-stat="volume">16.8× normal</b></li>
+        <li><i class="k-crowd"></i>readers on the first day of the spike <b data-stat="readers">488</b></li>
+      </ul>
+      <p class="first">Who moved first? <span>The news about two other companies. Market and a small crowd reacted on the same day, with no filing of its own near the shock.</span></p>
+      <figure class="fig">
+        <div class="plot" data-fig="story_UNFI"></div>
+        <img class="fallback" src="assets/img/editorial_UNFI.png" width="1156" height="850" loading="lazy" alt="United Natural Foods from 2 June to 30 June 2017: daily Wikipedia views, trading volume against normal and the company's own return. All three jump on 16 June.">
+        <figcaption>Sources: <a href="https://www.sec.gov/Archives/edgar/data/1020859/000102085916000356/unfi10-k73016.htm">annual report of United Natural Foods</a> · <a href="https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market">merger announcement</a> · <a href="assets/data/editorial_daily.csv">daily data</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="replay panel" role="tabpanel" id="replay-PRTO" aria-labelledby="tab-PRTO" data-story="PRTO" hidden>
+      <h3>Proteon Therapeutics: a collapse, and 91 readers</h3>
+      <p>At 08:00 New York time on 28 March 2019, the small drug developer Proteon announced that its main clinical trial had missed both of its goals. The SEC accepted the filing seconds later. The share lost most of its value. On Wikipedia, readers went from 15 the day before to 91, on an article that 11 people read on a normal day: a spike by the company's own standard, and a reminder that a "burst of readers" can be very small. For the market it was the largest shock of the five; for the crowd, the smallest.</p>
+      <ul class="chips">
+        <li><i class="k-price"></i>own return <b data-stat="return">−86.3%</b></li>
+        <li><i class="k-market"></i>volume <b data-stat="volume">337× normal</b></li>
+        <li><i class="k-crowd"></i>readers on the first day of the spike <b data-stat="readers">91</b></li>
+      </ul>
+      <p class="first">Who moved first? <span>The news and the market, together at the open. The crowd barely exists.</span></p>
+      <figure class="fig">
+        <div class="plot" data-fig="story_PRTO"></div>
+        <img class="fallback" src="assets/img/editorial_PRTO.png" width="1125" height="850" loading="lazy" alt="Proteon Therapeutics from 14 March to 11 April 2019: daily Wikipedia views, trading volume against normal and the company's own return. On 28 March the return falls by 86 percent, volume is hundreds of times normal and views rise from 15 to 91.">
+        <figcaption>The company traded as PRTO at the time; the price data carry its later ticker, TARA. Sources: <a href="https://www.globenewswire.com/news-release/2019/03/28/1781199/33347/en/Proteon-Therapeutics-Announces-Top-Line-Results-From-Phase-3-PATENCY-2-Clinical-Trial-of-Vonapanitase-in-Radiocephalic-Arteriovenous-Fistulas.html">company release</a> · <a href="https://www.sec.gov/Archives/edgar/data/1359931/000117184319002031/f8k_032719.htm">SEC filing</a> · <a href="assets/data/editorial_daily.csv">daily data</a></figcaption>
+      </figure>
+    </article>
+  </div>
+  <p class="caption">How to read the timelines. Volume is shown as a multiple of the stock's normal level on a doubling scale (1×, 2×, 4×), so that a quiet day and a day with a hundred times the usual trading fit on one chart. No bar on a day means the market was closed. Dates and clock times of every event: <a href="assets/data/editorial_events.csv">event table</a> · <a href="assets/data/editorial_summary.csv">summary table</a>.</p>
+
+  <h3 id="network">One announcement, twelve companies</h3>
+  <p>The replay of United Natural Foods follows one share. The announcement that hit it reached many more. Here is the same morning, 16 June 2017, for the two companies of the deal, for the supplier, and for the food sellers in our data: every grocery chain and grocery wholesaler of our company list that we have prices for, plus Walmart, Costco and Target, which we added by hand.</p>
+
+  <figure class="fig">
+    <p class="fig-title">Nine food sellers lost value that morning. Readers looked at two names.</p>
+    <p class="fig-sub">16 June 2017, the day Amazon announced that it would buy Whole Foods Market. Switch between the two views.</p>
+    <div class="views" role="group" aria-label="What the network shows"></div>
+    <div class="scroll"><div class="plot" data-fig="network_UNFI"></div></div>
+    <details class="table-view">
+      <summary>The same numbers as a table</summary>
+      <div class="table-scroll"><table>
+        <thead><tr><th class="left">Company</th><th class="left">Tie to the deal</th><th class="num">Share price</th><th class="num">Readers</th><th class="num">Readers, normal day</th><th class="num">Against normal</th></tr></thead>
+        <tbody>
+          <tr><td class="left">Amazon</td><td class="left">the buyer</td><td class="num">+2.4%</td><td class="num">34,912</td><td class="num">15,670</td><td class="num">2.2×</td></tr>
+          <tr><td class="left">Whole Foods Market</td><td class="left">the company bought</td><td class="num">no price</td><td class="num">50,616</td><td class="num">866</td><td class="num">58×</td></tr>
+          <tr><td class="left">United Natural Foods</td><td class="left">its main supplier</td><td class="num">−11.0%</td><td class="num">488</td><td class="num">84</td><td class="num">5.8×</td></tr>
+          <tr><td class="left">Ingles Markets</td><td class="left">grocery chain</td><td class="num">−3.0%</td><td class="num">221</td><td class="num">146</td><td class="num">1.5×</td></tr>
+          <tr><td class="left">Kroger</td><td class="left">grocery chain</td><td class="num">−9.2%</td><td class="num">7,847</td><td class="num">1,674</td><td class="num">4.7×</td></tr>
+          <tr><td class="left">Natural Grocers</td><td class="left">grocery chain</td><td class="num">−2.7%</td><td class="num">120</td><td class="num">58</td><td class="num">2.1×</td></tr>
+          <tr><td class="left">Performance Food</td><td class="left">another wholesaler</td><td class="num">+1.3%</td><td class="num">82</td><td class="num">70</td><td class="num">1.2×</td></tr>
+          <tr><td class="left">Sprouts</td><td class="left">grocery chain</td><td class="num">−6.3%</td><td class="num">1,162</td><td class="num">226</td><td class="num">5.2×</td></tr>
+          <tr><td class="left">Weis Markets</td><td class="left">grocery chain</td><td class="num">−4.8%</td><td class="num">212</td><td class="num">198</td><td class="num">1.1×</td></tr>
+          <tr><td class="left">Walmart</td><td class="left">general retailer</td><td class="num">−4.7%</td><td class="num">6,484</td><td class="num">4,790</td><td class="num">1.4×</td></tr>
+          <tr><td class="left">Costco</td><td class="left">general retailer</td><td class="num">−7.2%</td><td class="num">3,445</td><td class="num">2,670</td><td class="num">1.3×</td></tr>
+          <tr><td class="left">Target</td><td class="left">general retailer</td><td class="num">−5.1%</td><td class="num">2,052</td><td class="num">1,760</td><td class="num">1.2×</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <figcaption><b>How to read it.</b> A line ties each company to the one it depends on or competes with. In the market view a bubble is the change in the share price from the day before: this is the whole move of the share, not the company's own part used elsewhere on this page, which is why United Natural Foods shows −11.0% here and −10.3% in its replay. In the readers view a bubble is the extra readers of the company's article, counted in normal days (the middle value of the 14 days before). Whole Foods is no longer listed, so we have no price for it; Amazon offered $42 a share. Kroger had already lost 19% the day before. An illustration of one event; see the limits. Sources: <a href="https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market">merger announcement</a> · <a href="assets/data/story_network.csv">the table</a> (readers: Wikimedia; prices: Yahoo Finance).</figcaption>
+  </figure>
+
+  <p>Of the eleven companies with a share price, nine fell that day, by 2.7% to 11%. Walmart, Costco and Target lost between 4.7% and 7.2%, and their articles were read about as on any other day: 1.2 to 1.4 times normal. Readers went to the headline. The article on Whole Foods went from 866 readers on a normal day to 50,616, and Amazon's more than doubled. This is Round 2 on a single morning: the market reprices a whole trade within hours, and the crowd looks at the famous names.</p>
+
+  <h3 id="where">Where were the readers?</h3>
+  <p>Wikimedia also publishes readers by country, with a catch: a country appears only when more than about 450 people there read the article that day. For three of the five events this leaves nothing to draw. Penn National: 12,831 of its 13,361 readers were in the United States, and no other country passed the bar. United Natural Foods: the United States alone, just above the bar. Proteon: no country at all. For Infosys and Apple there is a picture.</p>
+
+  <figure class="fig">
+    <p class="fig-title">Infosys was read at home. Apple's trillion was read around the world.</p>
+    <p class="fig-sub">Readers of the company's article in every language edition of Wikipedia, day by day. Move the slider or press play.</p>
+    <div class="views" role="group" aria-label="Which event the map shows"></div>
+    <p class="fig-now live-only" aria-live="polite"></p>
+    <div class="plot" data-fig="reader_maps"></div>
+    <figcaption><b>How to read it.</b> One bubble per country that passed the bar that day; its area follows the number of readers, on the same scale every day. A dark outline marks the company's home country. No bubble means fewer than about 450 readers, not zero, and each count carries a small random error that Wikimedia adds to protect readers (about 90 either way). An illustration of single events, with limited data; see the limits. Data: <a href="assets/data/story_layers_countries.csv">readers by country</a>.</figcaption>
+  </figure>
+
+  <p><strong>Infosys.</strong> On 18 August 2017 about three in four of the 26,998 readers of its English article were in India (20,037), where the company is based, and one in five in the United States (5,075), where the share we study is traded. <strong>Apple.</strong> On an ordinary day in late July 2018 its article passed the bar in 6 or 7 countries. On 3 August, two days after the market shock and one day after the trillion-dollar headline, it passed in 19, from Brazil to Taiwan, in twelve language editions.</p>
+</section>
+
+<!-- ============================================================ VERDICT -->
+<section id="verdict">
+  <p class="kicker">Verdict · After four rounds</p>
+  <h2>So, who moves first?</h2>
+  <ol class="verdict">
+    <li><b>On weekdays it is a photo finish, when the crowd shows up at all.</b>Readers show up for about 7 big market days in 100, and most often on the very day of the move. Daily data cannot say who was first within a day. Most dramatic days for a stock pass unnoticed on Wikipedia.</li>
+    <li><b>Only weekends fix the order, and there the market follows, a little.</b>After weekend attention, trading is 5.1% higher on average and 2.7% higher for the typical event. Most of it comes from bursts that start on a Saturday (+7.0%). For Sunday starts, where the order is surest, it is +3.5% and its interval includes zero; on 2021 to 2025 it is +4.9% and its interval does not (a check not fixed in advance). Prices do not drift afterwards.</li>
+    <li><b>Size and kind of news decide, far more than direction.</b>The bigger the move, the more readers. Deals draw a crowd; quarterly results move the market and leave readers cold. Falls draw slightly fewer readers than rises of the same size.</li>
+    <li><b>In trading, the average is a tilt, not a few big events.</b>The pile of weekend events is wide and almost centred on zero: almost half of them trade less than on their comparison days, and without the top and the bottom 1% the average is still +5.0%. For small investors it is the other way round: the pile is skewed to the right, and a minority of events carries most of the average (+0.08% without the top and the bottom 5% of events, against +0.22%). In both, the typical weekend burst of readers is followed by very little.</li>
+  </ol>
+  <p class="close">Wikipedia's readers are not a crowd of traders.<br>They are a crowd that sometimes contains a few.</p>
+</section>
+
+<!-- ============================================================ LIMITS AND METHOD -->
+<section id="limits">
+  <h2>What our data cannot say</h2>
+  <ul class="limits">
+    <li><b>Order only on weekends, cause never.</b> Within a day, daily data cannot say who was first, so we know the order only when readers come while the market is closed. Even there, "followed by" does not mean "caused by".</li>
+    <li><b>Only survivors.</b> The price data contain the companies still listed in April 2020, and for 2021 to 2025 those still listed in September 2026. Those that collapsed before are missing.</li>
+    <li><b>No filing is not no news.</b> Crashes, lawsuits and press stories come without a filing, as the 128 cold cases show.</li>
+    <li><b>Wikipedia covers large companies best.</b> Nine in ten of the most traded third have an article, against 28% of the least traded third.</li>
+    <li><b>Weekend attention is a particular kind of attention.</b> What follows it need not hold for attention on an ordinary Tuesday. And Wikipedia's Saturday begins on Friday evening in New York, so some Saturday bursts may answer news from late Friday.</li>
+    <li><b>The average is not the typical event.</b> For volume and for holders, we give both.</li>
+    <li><b>The network and the maps are illustrations.</b> They show single events and support no general result. Readers by country exist only from 2017 and only above about 450 readers per country and day. The companies of the network are chosen by a rule plus three names added by hand, and some are missing for lack of prices.</li>
+    <li><b>Two periods, one source.</b> The result was found on 2015 to 2020 and confirmed on 2021 to 2025 with a design fixed in advance. Both periods use Yahoo Finance prices (the Kaggle Stock Market Dataset of 2015 to 2020 says so in its description), so the check brings new years, not a second source. And the market changed after 2020, with many more small investors trading.</li>
+  </ul>
+
+  <div class="method">
+    <p class="lead"><strong>How we measured.</strong> One detector finds both the bursts of readers and the big market days.</p>
+    <details>
+      <summary>The method in one screen</summary>
+      <p><strong>Finding a burst of readers.</strong> For each company and day we take the logarithm of its page views, remove the weekly rhythm, and compare the day with the 60 days before it:</p>
+      <p class="formula">z = (views today − median of the last 60 days) ÷ (1.4826 × their median absolute deviation)</p>
+      <p>A spike starts when z reaches 4 and the article has at least 50 views that day. The median and the median absolute deviation are used because one earlier burst would inflate a mean and a standard deviation for weeks. The same detector, applied to the company's own part of the return and to trading volume, finds the big market days.</p>
+      <p><strong>Testing.</strong> The main tests were written down with their decision rules before they were computed, and corrected for the number of tests. They were written after exploratory runs, and the file records what was known at each step. One part was changed after a result was known: the comparison days of <a class="jump" href="#round-1">Round 1</a>, where the earlier designs are shown next to the corrected one. Uncertainty allows for events of the same company, and of the same date, moving together. Every result is given as an average, a median and the share of events above their comparison.</p>
+      <p><strong>Where to find everything.</strong> The notebook with every number, the code and the tests written in advance are in <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-88">the project repository</a>.</p>
+    </details>
+  </div>
+
+  <h3>The data</h3>
+  <ul class="plain">
+    <li><a href="https://www.kaggle.com/datasets/jacksoncrow/stock-market-dataset">Stock Market Dataset</a> (Kaggle): daily prices and volume of 8,049 US securities up to April 2020.</li>
+    <li><a href="https://wikitech.wikimedia.org/wiki/Analytics/AQS/Pageviews">Wikimedia page views</a> and <a href="https://www.wikidata.org/">Wikidata</a>: daily readers of each company's article.</li>
+    <li><a href="https://analytics.wikimedia.org/published/datasets/country_project_page_historical/00_README.html">Wikimedia page views by country</a>: readers of an article per country and day, from February 2017, used for the two maps.</li>
+    <li><a href="https://www.sec.gov/edgar">SEC EDGAR</a>: company filings with their acceptance times.</li>
+    <li>Yahoo Finance: daily prices and volume for the check on 2021 to 2025, and the prices of the companies in the network of 16 June 2017.</li>
+    <li>Robinhood Stock Popularity History (Kaggle, the data behind Robintrack): accounts holding each stock, May 2018 to February 2020.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p class="names">Philipp · Solène · Gaspard · Sacha · Maksim</p>
+  <p>A project for <a href="https://epfl-ada.github.io/">Applied Data Analysis (CS-401)</a> at EPFL, Fall 2026.</p>
+  <p>Code, notebook and every number: <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-88">the project repository</a>.</p>
+  <p>We used an AI assistant (Claude, Anthropic) throughout the project. It wrote most of the code and drafted most of the text, this page included; team members read, ran and edited them. The team chose the questions, the data and the tests, and decided how each result is read. The repository's README gives the details.</p>
+</footer>
+
+</body>
+</html>

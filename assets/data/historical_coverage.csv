@@ -1,0 +1,7 @@
+sec_group,definition,sample_n,recovered_n,raw_share,weighted_share
+all,accepted,128,90,0.703125,0.6967920353982305
+all,validated_only,128,75,0.5859375,0.6056194690265493
+no_sec,accepted,64,36,0.5625,0.42191453472026946
+no_sec,validated_only,64,25,0.390625,0.2696092212538655
+sec,accepted,64,54,0.84375,0.8230659950923421
+sec,validated_only,64,50,0.78125,0.7599767531964363

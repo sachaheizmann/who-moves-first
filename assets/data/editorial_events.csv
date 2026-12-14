@@ -1,0 +1,6 @@
+ticker,historical_ticker,issuer,cik,shock_date,disclosure_date,disclosure_time,sec_accepted,attention_date,source_url
+INFY,INFY,Infosys,1067491,2017-08-18,2017-08-18,About 09:09 IST (reported exchange notice),2017-08-18 12:55 and 13:00 ET,2017-08-18,https://www.infosys.com/newsroom/press-releases/documents/2017/annexure-a-company-statement-18aug2017.pdf
+AAPL,AAPL,Apple,320193,2018-08-01,2018-07-31,After US close,2018-07-31 16:30:20 ET,2018-08-02,https://www.apple.com/newsroom/2018/07/apple-reports-third-quarter-results/
+PENN,PENN,Penn National Gaming,921738,2020-01-29,2020-01-29,Public by 08:01:49 ET,2020-01-29 08:01:49 ET,2020-01-29,https://www.sec.gov/Archives/edgar/data/921738/000110465920007843/tm205508d2_8k.htm
+UNFI,UNFI,United Natural Foods,1020859,2017-06-16,2017-06-16,Public by 09:29 ET,,2017-06-16,https://press.aboutamazon.com/2017/6/amazon-to-acquire-whole-foods-market
+TARA,PRTO,Proteon Therapeutics,1359931,2019-03-28,2019-03-28,08:00 ET,2019-03-28 08:00:33 ET,2019-03-28,https://www.globenewswire.com/news-release/2019/03/28/1781199/33347/en/Proteon-Therapeutics-Announces-Top-Line-Results-From-Phase-3-PATENCY-2-Clinical-Trial-of-Vonapanitase-in-Radiocephalic-Arteriovenous-Fistulas.html
