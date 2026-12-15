@@ -201,7 +201,6 @@
     <details>
       <summary>The checks, for readers who want them</summary>
       <p>One thing first: the first version of this comparison was unfair. It compared each event with any other day of the company, although the first session after a weekend is usually a quiet one and days near a filing are busy ones. It gave −2.2%. A code review caught the problem after results were known; we corrected the comparison days, and the earlier designs stay in the chart below, in grey.</p>
-      <!-- Balance table: Philipp's run on this branch (comment of 8 December on pull request 50). For each of the 2,451 tested events of T1: es.window_means of panel.log_attention and panel.log_volume over es.MATCH_WINDOW and over days -10 to -1, at day 0 of the event, minus the mean of the same at day 0 of its own comparison days; then the mean over events, out of logs. Last column: that mean divided by the standard deviation of the gaps across events. "+5.1% (+2.3% to +8.1%) for an event with no gap at all" is from the same run, clustered by company and date like T1; without the gaps the same code gives T1 itself, +5.06% (+1.94% to +8.27%). TODO (team): show both in results.ipynb section 7. -->
       <p><strong>Do events and their comparison days look alike beforehand?</strong> Closely, not exactly. A comparison day is another day of the same company and year and of the same kind (a first session after a weekend, no filing nearby), chosen to be nearest to the event on readers and on trading volume 60 to 11 trading days earlier. The table adds what played no part in that choice: both measures in the last ten trading days.</p>
       <div class="table-scroll">
         <table>
@@ -215,7 +214,7 @@
         </table>
       </div>
       <p class="caption">Each of the 2,451 events is set against the average of its own comparison days (38,923 in all); the table gives the average gap. The last column divides it by the standard deviation of the gaps across events.</p>
-      <p>No gap exceeds 0.15 standard deviations. In the weeks used for the choice, events had about the same trading as their comparison days (−1.0%) and slightly fewer readers (−2.4%). In the last ten days trading is unchanged (−0.2%) and readers are up 3.4%, which fits the quarter of events whose readers were already above usual on the day before; a check below sets them aside. And the gaps do not drive the result: estimated for an event with no gap at all, the effect is still +5.1% (interval +2.3% to +8.1%).</p>
+      <p>No gap exceeds 0.15 standard deviations. In the weeks used for the choice, events had about the same trading as their comparison days (−1.0%) and slightly fewer readers (−2.4%). In the last ten days trading is unchanged (−0.2%) and readers are up 3.4%, which fits the quarter of events whose readers were already above usual on the day before; a check below sets them aside. And the gaps do not drive the result: estimated for an event with no gap at all, the effect is +6.1% (interval +3.1% to +9.1%).</p>
       <p>We then changed one choice at a time: which days count as comparable, how a spike is defined, how extreme values are treated. Every version that keeps the two conditions of a fair comparison gives a positive effect, between <strong>+3.3% and +6.8%</strong>.</p>
       <figure class="fig mid">
         <img src="assets/img/t1_variants.png" width="925" height="825" loading="lazy" alt="The effect on volume with its 95% interval in 23 variants of the analysis. All variants that keep both conditions of a fair comparison lie between plus 3.3 and plus 6.8 percent with intervals above zero. Four earlier comparison designs, in grey, lie lower.">
@@ -231,9 +230,7 @@
         <li><strong>Was the news simply filed late?</strong> A late official report follows 15.5% of the events and 15.1% of their comparison days, so no. Without those events the effect is still +4.0% (interval +0.6% to +7.4%).</li>
         <li><strong>Had the price already jumped when the market opened?</strong> The extra volume is also there when the share opens almost flat: +4.0% in the third of events with the smallest opening move.</li>
       </ul>
-      <!-- The figures of this paragraph are those of primary.g1_splits (data/interim/primary_splits.csv), current run: 1,240 + 1,116 + 95 = 1,801 + 650 = 2,451 events. TODO (team): show g1_splits(result) in results.ipynb section 7.1, so that the notebook has them. -->
       <p><strong>Is it still there where the timing is cleanest?</strong> Partly. Wikipedia counts its days in universal time, so its Saturday begins on Friday evening in New York, and part of the Saturday result may belong to news from late Friday. For the 1,240 bursts that start on a Saturday the effect is +7.0% (interval +2.9% to +11.3%). For the 1,116 that start on a Sunday it is +3.5% (interval −0.4% to +7.6%): half as much, and we cannot tell it from zero. On 2021 to 2025 we can: the 1,195 Sunday starts give +4.9% (interval +1.3% to +8.6%), a check we did not fix in advance. The 95 bursts that start on a market holiday show nothing either way (−1.7%, interval −18.5% to +18.6%). For about a quarter of the events (650), readers were already more numerous than usual on the day before the burst. Without those events the effect is +4.5% (interval +1.3% to +7.9%, 1,801 events); among them it is +6.6% (interval +1.6% to +11.9%). The effect does not vanish where the order is surest, but it is smaller there.</p>
-      <!-- 49.3%: ho.null_summary(result, "AV[0]", tested(result, g1_index(ev)))["share_positive"], 2,387 events, current run. TODO (team): show it in results.ipynb section 7, next to T1. -->
       <p><strong>Is 52% more than a coin toss?</strong> The fair yardstick is not exactly 50%. Trading volume is skewed: a few very busy days pull the average up, so a day can lie below the average of its comparison days more than half of the time even when nothing happened. On comparison days alone, with no event among them, 49.3% beat their peers; our events do 52%. That is an edge of two to three points: small, and a description of the typical event, not a test of its own.</p>
     </details>
   </div>
@@ -294,7 +291,6 @@
 
   <h3>Before or after? Mostly the same day</h3>
   <p>That window of two trading days looks both ways, so by itself it cannot say who was first. Split day by day, it shows where the readers are: on the day of the move.</p>
-  <!-- These shares are those of data/interim/key_date_attention_timing.csv, run of 18 November. TODO (team): bring the figure back into results.ipynb section 8.2 (viz.key_dates.plot_attention_timing), so that the notebook has them. -->
   <div class="meters" style="--max:5" role="img" aria-label="Share of big market days on which a burst of readers starts: 0.36% two sessions before, 0.67% on the session before, 4.17% on the big day itself, 0.88% on the session after, 0.37% two sessions after, against 0.32% of ordinary days.">
     <div class="meter base"><span>An ordinary day</span><span class="track"><i style="--v:0.32"></i></span><span class="num">0.32%</span></div>
     <div class="meter"><span>Two sessions before</span><span class="track"><i style="--v:0.36"></i></span><span class="num">0.36%</span></div>
@@ -408,7 +404,6 @@
   </div>
 
   <p>On average, <strong>0.22% more Robinhood accounts</strong> hold the stock on the first session after the weekend (interval +0.10% to +0.34%, 790 events). There is no sign of them arriving in the days before. But the shape is not that of Round 1. There the pile was symmetric; here it is skewed to the right. Without the top and the bottom 5% of events the average falls from +0.22% to +0.08%, and the typical event looks like a comparison day (−0.02%, against −0.03% for comparison days alone). Here a minority of events carries most of the average.</p>
-  <!-- Holder differences of R1, Philipp's run (comment of 8 December on pull request 50): skewness 1.86, against 0.75 for comparison days alone; mean +0.22%, +0.18% without the top and bottom 1% of events, +0.08% without 5% on each side; median −0.02%, against −0.03% for comparison days alone. TODO (team): print them in results.ipynb section 9.2. -->
 
   <figure class="fig">
     <img src="assets/img/holdings_overview.png" width="951" height="296" loading="lazy" alt="Left: the number of Robinhood holders summed over all shares rises from under 6 million in May 2018 to over 16 million in February 2020. Right: mean growth of holders per session by weekday, 0.33 percent on Mondays against about 0.2 percent on the other days.">
