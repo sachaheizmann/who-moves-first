@@ -82,7 +82,7 @@
     });
   }
 
-  /* ---- the 128 hand-checked shocks ---- */
+  /* ---- the 128 cold cases ---- */
   var STATUS = {
     validated: "Explained, solid evidence",
     probable: "Probably explained",

@@ -1,7 +1,0 @@
-n,ticker,name,shock_date,direction,filing,firm_part,views_first_day,filings_in_window
-1,GOOGL,Alphabet Inc.,2016-02-03,negative,earnings,-0.0492,25179,2
-2,INFY,Infosys,2017-08-18,negative,other_filing,-0.0706,26998,7
-3,MANU,Manchester United F.C.,2016-06-30,negative,no_filing,-0.0391,36948,0
-4,AAPL,Apple Inc.,2018-08-01,positive,earnings,0.0584,38425,2
-5,PENN,Penn Entertainment,2020-01-29,positive,other_filing,0.0989,13361,3
-6,MCD,McDonald's,2018-06-07,positive,no_filing,0.0434,19699,2
