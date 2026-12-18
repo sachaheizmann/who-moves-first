@@ -198,7 +198,7 @@
     <p class="lead"><strong>How sure are we?</strong> The tests on this page were written down, with their decision rules, before they were computed, with one exception: the comparison days of this very result were corrected after we had seen a first answer. Then we tried to break the result in several ways.</p>
     <details>
       <summary>The checks, for readers who want them</summary>
-      <p>One thing first: the first version of this comparison was unfair. It compared each event with any other day of the company, although the first session after a weekend is usually a quiet one and days near a filing are busy ones. It gave −2.2%. A code review caught the problem after results were known; we corrected the comparison days, and the earlier designs stay in the chart below, in grey.</p>
+      <p>One thing first: the first version of this comparison was unfair. It compared each event with days of the same company that looked alike beforehand, but those could be any kind of session, near a filing or not, although the first session after a weekend is usually a quiet one and days near a filing are busy ones. It gave −2.2%. A code review caught the problem after results were known; we corrected the comparison days, and the earlier designs stay in the chart below, in grey.</p>
       <p><strong>Do events and their comparison days look alike beforehand?</strong> Closely, not exactly. A comparison day is another day of the same company and year and of the same kind (a first session after a weekend, no filing nearby), chosen to be nearest to the event on readers and on trading volume 60 to 11 trading days earlier. The table adds what played no part in that choice: both measures in the last ten trading days.</p>
       <div class="table-scroll">
         <table>
@@ -349,7 +349,7 @@
   </figure>
 
   <h3>And when nothing was filed? 128 cold cases</h3>
-  <p>For the big days without any filing, numbers cannot tell us what happened. So we drew 128 big market days by lot, balanced so that half have a filing nearby and half do not, half had a burst of readers within two sessions, before or after, and half did not, half are falls and half are rises. Then we looked for what had happened on each, and noted a source for every event we found. An AI model did that search, in two separate passes; the 43 cases on which the two passes disagreed were checked against the sources a third time.</p>
+  <p>For the big days without any filing, numbers cannot tell us what happened. So we drew 128 big market days by lot, balanced so that half have a filing nearby and half do not, half had a burst of readers within two sessions, before or after, and half did not, half are falls and half are rises. Then we looked for what had happened on each, and noted a source for every event we found. An AI model did a first pass, in two separate searches; a team member then checked every label against the sources, including the 43 cases on which the two searches disagreed.</p>
 
   <div class="widget" data-pilot>
     <h4 class="widget-title">What we could reconstruct</h4>
